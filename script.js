@@ -1,4 +1,4 @@
-const chapters=[['P','A note before we begin','preface'],['I','A small door','a-small-door'],['II','The shared table','the-shared-table'],['III','The long middle','the-long-middle'],['IV','Who keeps the lights on?','who-keeps-the-lights'],['V','A practical optimism','a-practical-optimism']];
+const chapters=[['A','Acknowledgments','acknowledgments'],['C','Contents','contents'],['P','Opening note','preface'],['I','A small door','a-small-door'],['II','The shared table','the-shared-table'],['III','The long middle','the-long-middle'],['IV','Who keeps the lights on?','who-keeps-the-lights'],['V','A practical optimism','a-practical-optimism']];
 const nav=document.querySelector('#chapter-nav');
 chapters.forEach(([n,title,id])=>{const a=document.createElement('a');a.href='#'+id;a.innerHTML=`<span>${n}</span>${title}`;nav.append(a)});
 const links=[...nav.querySelectorAll('a')],sections=chapters.map(([, ,id])=>document.getElementById(id)),progress=document.querySelector('#progress');
