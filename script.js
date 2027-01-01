@@ -48,4 +48,7 @@ wheel.addEventListener('keydown', (event) => {
   scheduleUpdate();
 });
 
+const initialItem = items[Math.floor(items.length / 2)];
+const initialItemTop = initialItem.getBoundingClientRect().top - list.getBoundingClientRect().top;
+list.scrollTop = initialItemTop - (list.clientHeight - initialItem.offsetHeight) / 2;
 updateWheel();
