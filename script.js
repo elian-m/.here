@@ -1,8 +1,51 @@
-const chapters=[['A','Acknowledgments','acknowledgments'],['C','Contents','contents'],['P','Opening note','preface'],['I','A small door','a-small-door'],['II','The shared table','the-shared-table'],['III','The long middle','the-long-middle'],['IV','Who keeps the lights on?','who-keeps-the-lights'],['V','A practical optimism','a-practical-optimism']];
-const nav=document.querySelector('#chapter-nav');
-chapters.forEach(([n,title,id])=>{const a=document.createElement('a');a.href='#'+id;a.innerHTML=`<span>${n}</span>${title}`;nav.append(a)});
-const links=[...nav.querySelectorAll('a')],sections=chapters.map(([, ,id])=>document.getElementById(id)),progress=document.querySelector('#progress');
-function update(){const max=document.documentElement.scrollHeight-innerHeight;progress.style.width=(max>0?scrollY/max*100:0)+'%';let active=0;sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.38)active=i});links.forEach((a,i)=>a.classList.toggle('active',i===active))}addEventListener('scroll',update,{passive:true});update();
-const dock=document.querySelector('#audio-dock'),toggle=document.querySelector('#audio-toggle'),status=document.querySelector('#audio-status'),title=document.querySelector('#audio-title');let playing=false;
-function startAudio(){dock.classList.add('visible');title.textContent='The Civic Engine · Full essay';if(!('speechSynthesis'in window)){status.textContent='Audio playback is not available in this browser';return}speechSynthesis.cancel();const text=[...document.querySelectorAll('.intro-section h2,.intro-section p,.chapter h2,.chapter p,.chapter blockquote')].map(x=>x.innerText).join('. ');const utterance=new SpeechSynthesisUtterance(text);utterance.rate=.92;utterance.onstart=()=>{playing=true;toggle.textContent='Ⅱ';status.textContent='Now playing';dock.classList.add('playing')};utterance.onend=()=>{playing=false;toggle.textContent='▶';status.textContent='Finished';dock.classList.remove('playing')};utterance.onerror=()=>{playing=false;status.textContent='Playback unavailable';dock.classList.remove('playing')};speechSynthesis.speak(utterance)}
-document.querySelector('#listen-all').addEventListener('click',startAudio);toggle.addEventListener('click',()=>{if(!('speechSynthesis'in window))return;if(playing){speechSynthesis.pause();playing=false;toggle.textContent='▶';status.textContent='Paused';dock.classList.remove('playing')}else if(speechSynthesis.paused){speechSynthesis.resume();playing=true;toggle.textContent='Ⅱ';status.textContent='Now playing';dock.classList.add('playing')}else startAudio()});document.querySelector('#audio-close').addEventListener('click',()=>{if('speechSynthesis'in window)speechSynthesis.cancel();dock.classList.remove('visible','playing');playing=false});document.querySelector('#share').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);const b=document.querySelector('#share');b.textContent='Link copied';setTimeout(()=>b.textContent='Share essay',1800)}catch{location.href='mailto:?subject='+encodeURIComponent(document.title)+'&body='+encodeURIComponent(location.href)}});
+const wheel = document.querySelector('#investment-wheel');
+const list = document.querySelector('.wheel-list');
+const items = [...document.querySelectorAll('.wheel-item')];
+let frame = 0;
+
+function updateWheel() {
+  frame = 0;
+  const center = list.scrollTop + list.clientHeight / 2;
+  const listTop = list.getBoundingClientRect().top;
+  let closest = 0;
+  let closestDistance = Infinity;
+
+  items.forEach((item, index) => {
+    const itemCenter = item.getBoundingClientRect().top - listTop + list.scrollTop + item.offsetHeight / 2;
+    const distance = Math.abs(itemCenter - center);
+    if (distance < closestDistance) {
+      closest = index;
+      closestDistance = distance;
+    }
+    item.classList.toggle('is-near', distance > 1 && distance <= 44);
+    item.classList.remove('is-active');
+  });
+
+  items[closest].classList.add('is-active');
+  wheel.setAttribute('aria-label', `Scrolling investment placeholders. Focused item ${closest + 1} of ${items.length}.`);
+}
+
+function scheduleUpdate() {
+  if (!frame) frame = requestAnimationFrame(updateWheel);
+}
+
+list.addEventListener('scroll', scheduleUpdate, { passive: true });
+
+wheel.addEventListener('keydown', (event) => {
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Home' && event.key !== 'End') return;
+  event.preventDefault();
+
+  const active = items.findIndex((item) => item.classList.contains('is-active'));
+  const next = event.key === 'Home' ? 0
+    : event.key === 'End' ? items.length - 1
+      : Math.max(0, Math.min(items.length - 1, active + (event.key === 'ArrowDown' ? 1 : -1)));
+  const item = items[next];
+  const itemTop = item.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+  list.scrollTo({
+    top: itemTop - (list.clientHeight - item.offsetHeight) / 2,
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+  });
+  scheduleUpdate();
+});
+
+updateWheel();
