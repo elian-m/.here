@@ -56,7 +56,7 @@ h1 {
 .wheel-list {
   height: 100%;
   overflow-y: auto;
-  padding-block: 94px;
+  padding-block: 10px 94px;
   overscroll-behavior: contain;
   scroll-snap-type: y mandatory;
   scrollbar-width: none;
@@ -96,7 +96,7 @@ h1 {
 @media (max-width: 520px) {
   .page { width: min(100% - 32px, 560px); }
   .wheel { height: 204px; }
-  .wheel-list { padding-block: 88px; }
+  .wheel-list { padding-block: 4px 88px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
