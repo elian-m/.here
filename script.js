@@ -190,19 +190,30 @@ function returnToMain() {
 let pointerStart = null;
 let suppressClick = false;
 
+function isRightSwipe(event) {
+  const deltaX = event.clientX - pointerStart.x;
+  const deltaY = event.clientY - pointerStart.y;
+  return deltaX > 64 && deltaX > Math.abs(deltaY) * 1.25;
+}
+
 view.addEventListener('pointerdown', (event) => {
   if (event.pointerType === 'mouse' && event.button !== 0) return;
   pointerStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
 });
 
+window.addEventListener('pointermove', (event) => {
+  if (!pointerStart || pointerStart.id !== event.pointerId || !isRightSwipe(event)) return;
+  if (!returnToMain()) return;
+  pointerStart = null;
+  suppressClick = true;
+  event.preventDefault();
+}, { passive: false });
+
 window.addEventListener('pointerup', (event) => {
   if (!pointerStart || pointerStart.id !== event.pointerId) return;
-  const deltaX = event.clientX - pointerStart.x;
-  const deltaY = event.clientY - pointerStart.y;
+  const shouldReturn = isRightSwipe(event);
   pointerStart = null;
-  if (deltaX > 64 && deltaX > Math.abs(deltaY) * 1.25) {
-    suppressClick = returnToMain();
-  }
+  if (shouldReturn) suppressClick = returnToMain();
 });
 
 window.addEventListener('pointercancel', () => { pointerStart = null; });
