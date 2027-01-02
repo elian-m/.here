@@ -188,21 +188,22 @@ function returnToMain() {
 }
 
 let pointerStart = null;
+let mouseStart = null;
 let suppressClick = false;
 
-function isRightSwipe(event) {
-  const deltaX = event.clientX - pointerStart.x;
-  const deltaY = event.clientY - pointerStart.y;
+function isRightSwipe(start, event) {
+  const deltaX = event.clientX - start.x;
+  const deltaY = event.clientY - start.y;
   return deltaX > 64 && deltaX > Math.abs(deltaY) * 1.25;
 }
 
 view.addEventListener('pointerdown', (event) => {
-  if (event.pointerType === 'mouse' && event.button !== 0) return;
+  if (event.pointerType === 'mouse' || event.button !== 0) return;
   pointerStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
 });
 
 window.addEventListener('pointermove', (event) => {
-  if (!pointerStart || pointerStart.id !== event.pointerId || !isRightSwipe(event)) return;
+  if (!pointerStart || pointerStart.id !== event.pointerId || !isRightSwipe(pointerStart, event)) return;
   if (!returnToMain()) return;
   pointerStart = null;
   suppressClick = true;
@@ -211,12 +212,32 @@ window.addEventListener('pointermove', (event) => {
 
 window.addEventListener('pointerup', (event) => {
   if (!pointerStart || pointerStart.id !== event.pointerId) return;
-  const shouldReturn = isRightSwipe(event);
+  const shouldReturn = isRightSwipe(pointerStart, event);
   pointerStart = null;
   if (shouldReturn) suppressClick = returnToMain();
 });
 
 window.addEventListener('pointercancel', () => { pointerStart = null; });
+
+view.addEventListener('mousedown', (event) => {
+  if (event.button !== 0) return;
+  mouseStart = { x: event.clientX, y: event.clientY };
+});
+
+window.addEventListener('mousemove', (event) => {
+  if (!mouseStart || !isRightSwipe(mouseStart, event)) return;
+  if (!returnToMain()) return;
+  mouseStart = null;
+  suppressClick = true;
+  event.preventDefault();
+});
+
+window.addEventListener('mouseup', (event) => {
+  if (!mouseStart) return;
+  const shouldReturn = isRightSwipe(mouseStart, event);
+  mouseStart = null;
+  if (shouldReturn) suppressClick = returnToMain();
+});
 
 view.addEventListener('click', (event) => {
   if (!suppressClick) return;
