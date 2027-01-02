@@ -1,6 +1,5 @@
 const view = document.querySelector('#wheel-view');
 const track = document.querySelector('#wheel-track');
-const backButton = document.querySelector('#back-link');
 const panes = [...track.querySelectorAll('.wheel-pane')];
 const rowHeight = 28;
 const defaultPad = 94;
@@ -52,7 +51,6 @@ function centerOffset() {
 
 function positionTrack() {
   track.style.transform = `translateX(${centerOffset()}px)`;
-  backButton.hidden = panes.length < 2;
 }
 
 function makeItem(entry) {
@@ -164,21 +162,64 @@ track.addEventListener('click', (event) => {
   openWheel(item.dataset.wheelTitle || item.textContent.trim(), item.dataset.openWheel);
 });
 
-backButton.addEventListener('click', () => {
-  if (transitioning || panes.length < 2) return;
+function returnToMain() {
+  if (transitioning || panes.length < 2) return false;
   transitioning = true;
-  const leaving = panes.pop();
-  const previous = panes.at(-1);
-  leaving.classList.remove('is-current');
-  leaving.classList.add('is-leaving');
-  previous.classList.remove('is-behind');
-  previous.classList.add('is-current');
+  const root = panes[0];
+  const leaving = panes.slice(1);
+  leaving.forEach((pane) => {
+    pane.classList.remove('is-current', 'is-behind');
+    pane.classList.add('is-leaving');
+    pane.setAttribute('aria-hidden', 'true');
+  });
+  root.classList.remove('is-behind', 'is-leaving');
+  root.classList.add('is-current');
+  root.removeAttribute('aria-hidden');
+  panes.splice(1);
   positionTrack();
   setTimeout(() => {
-    leaving.remove();
+    leaving.forEach((pane) => pane.remove());
     transitioning = false;
-    previous.querySelector('.wheel')?.focus({ preventScroll: true });
+    root.querySelector('.wheel')?.focus({ preventScroll: true });
   }, 640);
+  return true;
+}
+
+let pointerStart = null;
+let suppressClick = false;
+
+view.addEventListener('pointerdown', (event) => {
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
+  pointerStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+});
+
+window.addEventListener('pointerup', (event) => {
+  if (!pointerStart || pointerStart.id !== event.pointerId) return;
+  const deltaX = event.clientX - pointerStart.x;
+  const deltaY = event.clientY - pointerStart.y;
+  pointerStart = null;
+  if (deltaX > 64 && deltaX > Math.abs(deltaY) * 1.25) {
+    suppressClick = returnToMain();
+  }
+});
+
+window.addEventListener('pointercancel', () => { pointerStart = null; });
+
+view.addEventListener('click', (event) => {
+  if (!suppressClick) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  suppressClick = false;
+}, true);
+
+view.addEventListener('wheel', (event) => {
+  if (event.deltaX > 52 && event.deltaX > Math.abs(event.deltaY) * 1.15 && returnToMain()) {
+    event.preventDefault();
+  }
+}, { passive: false });
+
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') returnToMain();
 });
 
 track.addEventListener('scroll', () => {
