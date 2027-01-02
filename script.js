@@ -143,6 +143,7 @@ function openWheel(title, key) {
   const pane = makePane(title, entriesFor(key, title), caption);
   track.append(pane);
   panes.push(pane);
+  updateWheel(pane);
   transitioning = true;
   track.getBoundingClientRect();
   requestAnimationFrame(() => {
