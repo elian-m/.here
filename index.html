@@ -4,27 +4,34 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#ffffff" />
-  <meta name="description" content="A small, quiet list of investments." />
+  <meta name="description" content="A small, quiet wheel of things Elian likes." />
   <title>Elian</title>
-  <link rel="stylesheet" href="styles.css?v=wheel1" />
+  <link rel="stylesheet" href="styles.css?v=wheel2" />
 </head>
 <body>
   <main class="page" id="top">
     <h1>Elian</h1>
-    <p class="intro">Some things I’m investing in:</p>
-    <div class="wheel" id="investment-wheel" role="region" aria-label="Scrolling investment placeholders" tabindex="0">
-      <div class="wheel-list">
-        <a class="wheel-item" href="#investment-wheel">Company name</a>
-        <a class="wheel-item" href="#investment-wheel">Investment name</a>
-        <a class="wheel-item" href="#investment-wheel">Company name</a>
-        <a class="wheel-item is-active" href="#investment-wheel">New venture</a>
-        <a class="wheel-item" href="#investment-wheel">Company name</a>
-        <a class="wheel-item" href="#investment-wheel">Portfolio company</a>
-        <a class="wheel-item" href="#investment-wheel">Company name</a>
-        <a class="wheel-item" href="#investment-wheel">Investment name</a>
+    <div class="wheel-view" id="wheel-view" aria-live="polite">
+      <div class="wheel-track" id="wheel-track">
+        <section class="wheel-pane is-current" aria-label="Main wheel">
+          <p class="wheel-caption">Some things I’m investing in:</p>
+          <div class="wheel" tabindex="0" aria-label="Main scrolling wheel">
+            <div class="wheel-list" role="list" aria-label="Main wheel links">
+              <a class="wheel-item" href="#wheel-view" data-open-wheel="placeholder" data-wheel-title="Company name">Company name</a>
+              <a class="wheel-item" href="#wheel-view" data-open-wheel="placeholder" data-wheel-title="Investment name">Investment name</a>
+              <a class="wheel-item" href="#wheel-view" data-open-wheel="placeholder" data-wheel-title="New venture">New venture</a>
+              <a class="wheel-item is-active" href="#wheel-view" data-open-wheel="websites">websites i like</a>
+              <a class="wheel-item" href="#wheel-view" data-open-wheel="placeholder" data-wheel-title="Company name">Company name</a>
+              <a class="wheel-item" href="#wheel-view" data-open-wheel="placeholder" data-wheel-title="Portfolio company">Portfolio company</a>
+              <a class="wheel-item" href="#wheel-view" data-open-wheel="placeholder" data-wheel-title="Company name">Company name</a>
+              <a class="wheel-item" href="#wheel-view" data-open-wheel="placeholder" data-wheel-title="Investment name">Investment name</a>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
+    <button class="back-link" id="back-link" type="button" hidden>← back</button>
   </main>
-  <script src="script.js?v=wheel1"></script>
+  <script src="script.js?v=wheel2"></script>
 </body>
 </html>
