@@ -54,7 +54,7 @@ function positionTrack() {
 }
 
 function makeItem(entry) {
-  const item = document.createElement('a');
+  const item = document.createElement(entry.href || entry.opensWheel ? 'a' : 'span');
   item.className = 'wheel-item';
   item.textContent = entry.label;
 
@@ -62,10 +62,12 @@ function makeItem(entry) {
     item.href = entry.href;
     item.target = '_blank';
     item.rel = 'noopener noreferrer';
-  } else {
+  } else if (entry.opensWheel) {
     item.href = '#wheel-view';
-    item.dataset.openWheel = 'placeholder';
+    item.dataset.openWheel = entry.opensWheel;
     item.dataset.wheelTitle = entry.title || entry.label;
+  } else {
+    item.setAttribute('role', 'listitem');
   }
   return item;
 }
@@ -115,9 +117,9 @@ function makePane(title, entries, caption = title) {
 
 function placeholderEntries(title) {
   return [
-    { label: 'Company profile', title: `${title} — profile` },
-    { label: 'Investment notes', title: `${title} — notes` },
-    { label: 'Another placeholder', title: `${title} — more` }
+    { label: 'Company profile' },
+    { label: 'Investment notes' },
+    { label: 'Another placeholder' }
   ];
 }
 
